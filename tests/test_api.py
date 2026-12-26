@@ -194,3 +194,17 @@ def test_nonfinite_json_threshold_returns_validation_error(value):
     )
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "threshold"]
+
+
+def test_echoes_and_wrong_numbers_fail_the_api_gate():
+    from app.eval_set import BUILTIN_CASES
+
+    items = [
+        {"question": case["question"], "expected": case["gold"], "answer": case["question"]}
+        for case in BUILTIN_CASES
+    ]
+    items.append({"question": "Return window?", "expected": "Return within 30 days.",
+                  "answer": "Return within 300 days."})
+    body = client.post("/evaluate", json={"items": items}).json()
+    assert body["summary"]["passed"] == 0
+    assert body["summary"]["verdict"] == "fail"

@@ -38,7 +38,16 @@ displayed pass rate also being `0.8667`.
 
 The judge is **deterministic and works offline** (token-overlap scoring,
 no API key, no network). It is intentionally simple: a stand-in for a real
-LLM judge, good enough to show the shape of an eval gate.
+LLM judge for the synthetic English bookstore cases.
+
+Groundedness measures reference coverage. Relevance measures coverage of the
+combined question and reference vocabulary, with full credit for matching the
+reference token set. Accuracy uses token F1, with zero credit for echoes of the
+question, missing reference numbers or conflicting explicit cues (initial
+yes/no, stock status and simple auxiliary negation). Dollar and percent markers
+matter. For example, `$6.00` matches `$6`, while `300 days` fails against `30 days`.
+These checks cannot reliably interpret complex negation, numbers written as
+words, or which product each number describes.
 
 ## Run locally
 
